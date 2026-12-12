@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สุภาษิตภาษาอังกฤษ (English Proverbs) - Flashcards</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-shuffle {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn-shuffle:active { transform: scale(0.97); }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .badge-review {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard 3D Flip */
+    .scene {
+      width: 100%;
+      height: 320px;
+      perspective: 1000px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 44px 24px 36px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #f8fafc;
+      border: 2px solid #c7d2fe;
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      max-width: 72%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .idiom-text {
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.38;
+    }
+
+    .meaning-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.48;
+      overflow-y: auto;
+      max-height: 205px;
+      white-space: pre-line;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 14px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn {
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-unknown { background: var(--danger); }
+    .btn-unknown:hover { background: var(--danger-hover); }
+    .btn-known { background: var(--success); }
+    .btn-known:hover { background: var(--success-hover); }
+
+    /* Summary Screen */
+    .summary {
+      display: none;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .score-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .score-item {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .score-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .summary-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>สุภาษิตภาษาอังกฤษ (English Proverbs)</h1>
+    <p id="totalSubtitle">รวมทั้งหมด 117 สุภาษิต</p>
+  </header>
+
+  <div class="controls">
+    <select id="categorySelect" onchange="changeCategory()">
+      <option value="all">ทั้งหมดทุกสุภาษิต (A – Y)</option>
+      <option value="A–C">หมวดตัวอักษร A – C</option>
+      <option value="D–H">หมวดตัวอักษร D – H</option>
+      <option value="I–N">หมวดตัวอักษร I – N</option>
+      <option value="O–S">หมวดตัวอักษร O – S</option>
+      <option value="T–Y">หมวดตัวอักษร T – Y</option>
+    </select>
+    <button class="btn-shuffle" onclick="shuffleDeck()">🔀 สลับการ์ด</button>
+  </div>
+
+  <div id="studyArea">
+    <div class="status-bar">
+      <span id="counterText">การ์ดที่ 1 / 1</span>
+      <span id="modeBadge"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="scene" onclick="flipCard()">
+      <div class="card" id="flashcard">
+        <div class="card-face card-front">
+          <span class="card-tag" id="cardCatFront">หมวดตัวอักษร</span>
+          <span class="card-num" id="cardNumFront">#1</span>
+          <div class="idiom-text" id="idiomText">Loading...</div>
+          <div class="hint">👆 แตะที่การ์ดเพื่อดูความหมาย</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-tag" id="cardCatBack">ความหมาย / สุภาษิตไทยเทียบเคียง</span>
+          <span class="card-num" id="cardNumBack">#1</span>
+          <div class="meaning-text" id="meaningText">...</div>
+          <div class="hint">👆 แตะเพื่อพลิกกลับ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-unknown" onclick="answer(false)">❌ ไม่รู้</button>
+      <button class="btn btn-known" onclick="answer(true)">✅ รู้</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summaryArea">
+    <h2 id="summaryTitle">จบชุดสุภาษิตแล้ว! 🎉</h2>
+    <p id="summaryDesc" style="color: var(--muted);">สรุปผลการท่องจำของคุณ</p>
+    <div class="score-box">
+      <div class="score-item">
+        <div class="score-num" style="color: var(--success);" id="knownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">จำได้ (รู้)</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" style="color: var(--danger);" id="unknownCount">0</div>
+        <div style="font-size: 0.9rem; color: var(--muted);">ยังจำไม่ได้ (ไม่รู้)</div>
+      </div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn btn-primary" id="reviewBtn" onclick="startReview()">🔁 ทวนเฉพาะอันที่จำไม่ได้</button>
+      <button class="btn btn-outline" onclick="changeCategory()">🔄 เริ่มใหม่ทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const rawData = [
+    { cat: "A\u2013C", en: "A bad workman always blames his tools", th: "รำไม่ดี โทษปี่โทษกลอง หมายถึง คนที่ทำงานไม่ดีเองแต่ไปโทษสิ่งอื่นหรือคนอื่น" },
+    { cat: "A\u2013C", en: "A bird in the hand is worth two in the bush", th: "สิบเบี้ยใกล้มือ ยี่สิบไกลมือ หมายถึง สิ่งของหรือประโยชน์เล็กน้อยที่จะได้แน่ ๆ ควรเอาไว้ก่อน อย่าไปขวนขวายหาประโยชน์ที่ยิ่งใหญ่กว่าแต่ไขว่คว้ายาก" },
+    { cat: "A\u2013C", en: "A drowning man will clutch at a straw", th: "เข้าตาจน, ในยามลำบาก ก็หาทางสู้กระเสือกกระสนทำทุกวิถีทาง" },
+    { cat: "A\u2013C", en: "A journey of a thousand miles begins with a single step", th: "การเดินทางหลายพันไมล์นั้นเริ่มต้นจากก้าวแรก หมายถึง จะทำอะไรที่ยิ่งใหญ่ก็ต้องเริ่มจากอะไรเล็ก ๆ นี่แหละ (ใช้ให้กำลังใจ)" },
+    { cat: "A\u2013C", en: "A picture is worth a thousand words", th: "สิบปากว่าไม่เท่าตาเห็น แปลว่าบางทีคำพูดมากมายเกี่ยวกับสิ่งหนึ่งๆ ก็บอกหรืออธิบายเกี่ยวกับสิ่งนั้น ๆ ไม่ได้หมด สู้การได้ไปเห็นด้วยตาไม่ได้" },
+    { cat: "A\u2013C", en: "A rolling stone gathers no moss", th: "ได้ทั้งความหมายบวกและลบ (ขึ้นอยู่กับบริบท)\n• ความหมายบวก: เป็นคนมีพลังขับเคลื่อนตลอดเวลา ไม่ดองงาน ดินไม่พอกหางหมู\n• ความหมายลบ: เป็นคนทำอะไรแป๊บเดียวเดี๋ยวก็เลิก ทำอะไรได้ไม่นานจนไม่ประสบความสำเร็จ" },
+    { cat: "A\u2013C", en: "A ship in harbor is safe but that is not what ships are built for", th: "คนเราต้องออกไปลองอะไรใหม่ ๆ เพื่อจะเอาความผิดพลาดมาเป็นบทเรียนของชีวิต ประมาณว่าคนเราต้องออกจาก comfort zone บ้าง จะได้รู้" },
+    { cat: "A\u2013C", en: "A stitch in time saves nine", th: "การวางแผนอย่างระมัดระวัง ใส่ใจในรายละเอียดตั้งแต่แรกเริ่ม ป้องกันปัญหาที่อาจจะเกิดขึ้นไว้ล่วงหน้า ทำให้ไม่เสียเวลา" },
+    { cat: "A\u2013C", en: "Absence makes the heart grow fonder", th: "ยิ่งห่างไกล ก็ยิ่งคิดถึงกันมากขึ้น" },
+    { cat: "A\u2013C", en: "Action speaks louder than words", th: "การกระทำสำคัญกว่าคำพูด" },
+    { cat: "A\u2013C", en: "All roads lead to Rome", th: "มีหลายทางที่จะไปสู่จุดหมาย, มีหลายทางที่จะทำให้ความฝันเป็นจริงได้" },
+    { cat: "A\u2013C", en: "All that glitters is not gold", th: "บางสิ่งบางอย่างอาจดูแพงดูดีแต่จริง ๆ แล้วอาจจะไม่ใช่แบบนั้น" },
+    { cat: "A\u2013C", en: "All's well that ends well", th: "ต้นร้ายปลายดี หมายถึง ตอนแรกลำบากมาก ตอนท้ายสุขสบายดีหรือจบลงด้วยดี" },
+    { cat: "A\u2013C", en: "An ounce of prevention is worth a pound of cure", th: "กันไว้ดีกว่าแก้ หมายถึง ป้องกันเหตุร้ายไม่ให้เกิดขึ้น ดีกว่าปล่อยให้เกิดแล้วต้องมาตามแก้ไขทีหลัง" },
+    { cat: "A\u2013C", en: "As fit as a fiddle", th: "แข็งแรง, สุขภาพดี, สมบูรณ์" },
+    { cat: "A\u2013C", en: "As you sow, so shall you reap", th: "หว่านพืชเช่นไร ได้ผลเช่นนั้น หรือ ทำดีได้ดีทำชั่วได้ชั่วนั่นเอง" },
+    { cat: "A\u2013C", en: "Barking dogs seldom bite", th: "หมาเห่าไม่กัด หมายถึง คนที่มักจะส่งเสียงเอะอะ อวดเก่งแต่ไม่เอาจริง" },
+    { cat: "A\u2013C", en: "Beauty is in the eye of the beholder", th: "จะสวยงามหรือถูกใจใครไหมก็แล้วแต่คนจะมอง" },
+    { cat: "A\u2013C", en: "Bite off more than you can chew", th: "ทำการใหญ่เกินตัว" },
+    { cat: "A\u2013C", en: "Blood is thicker than water", th: "เลือดข้นกว่าน้ำ หมายถึง ญาติพี่น้องย่อมดีกว่าคนอื่น" },
+    { cat: "A\u2013C", en: "Call a spade a spade", th: "พูดจาขวานผ่าซาก, พูดโผงผาง" },
+    { cat: "A\u2013C", en: "Cross the stream where it is shallowest", th: "จงหาวิธีแก้ปัญหาที่ง่ายที่สุด" },
+    { cat: "A\u2013C", en: "Curiosity killed the cat", th: "การสอดรู้สอดเห็นบางทีอาจทำให้เราซวยได้" },
+    { cat: "D\u2013H", en: "Don't cast pearls before swine", th: "อย่ายื่นแก้วให้วานร หรือ อย่าเอาสิ่งของที่มีค่าไปให้คนที่ไม่รู้จักคุณค่าของมัน" },
+    { cat: "D\u2013H", en: "Don't cross the bridge until you get to it", th: "อย่าตีตนไปก่อนไข้ หมายถึง เรื่องยังไม่เกิดก็อย่าเพิ่งไปตื่นเต้น โวยวาย ตีโพยตีพายเกินเหตุ" },
+    { cat: "D\u2013H", en: "Don't count your chickens before they hatch", th: "อย่าหมายน้ำบ่อหน้า หมายถึง อย่าเพิ่งหวังกับสิ่งที่มันยังไม่เกิด" },
+    { cat: "D\u2013H", en: "Don't judge the book by its cover", th: "อย่ามองอะไรแต่ภายนอก" },
+    { cat: "D\u2013H", en: "Don't kill the goose that lays the golden egg", th: "อย่าโลภมาก จะลาภหาย" },
+    { cat: "D\u2013H", en: "Don't make a mountain out of a molehill", th: "อย่าทำเรื่องเล็กให้เป็นเรื่องใหญ่, อย่าวิตกกังวลเกินเหตุมันเป็นแค่เรื่องเล็ก ๆ" },
+    { cat: "D\u2013H", en: "Don't put all your eggs in one basket", th: "อย่าไปหวังพึ่งพาสิ่งหนึ่งสิ่งใดเพียงสิ่งเดียว, อย่าเอาทุกอย่างไว้กับคน ๆ เดียว สิ่งเดียว แผนการเดียว" },
+    { cat: "D\u2013H", en: "Don't put the cart before the horse", th: "อย่าทำอะไรสลับขั้นสลับตอนกัน, อย่าเรียงลำดับความสำคัญผิด" },
+    { cat: "D\u2013H", en: "Early bird catches the worm", th: "นกที่ตื่นเช้าจะได้กินหนอน หมายถึง คนที่เตรียมพร้อม เริ่มทำอะไรก่อนตั้งแต่เนิ่น ๆ จะมีโอกาสประสบความสำเร็จมากกว่า" },
+    { cat: "D\u2013H", en: "Easy come, easy go", th: "สิ่งใดที่เราได้มาโดยง่าย เมื่อถึงเวลาต้องสูญเสีย ก็จะเสียมันไปโดยง่ายเช่นเดียวกัน" },
+    { cat: "D\u2013H", en: "Eat like a bird", th: "กินน้อย (เปรียบเหมือนนก)" },
+    { cat: "D\u2013H", en: "Every cloud has a silver lining", th: "สถานการณ์ที่ดูเหมือนจะย่ำแย่ก็อาจมีสิ่งที่ดีซ่อนอยู่" },
+    { cat: "D\u2013H", en: "Every dog has its day", th: "ต้องมีสักวันที่เป็นวันของเรา" },
+    { cat: "D\u2013H", en: "Fall seven times. Stand up eight.", th: "ไม่ว่าจะล้มเหลวกี่ครั้ง เราก็ต้องลุกขึ้นสู้ให้ได้สักครั้ง" },
+    { cat: "D\u2013H", en: "First come, first served", th: "ใครมาก่อนก็ได้รับบริการก่อน" },
+    { cat: "D\u2013H", en: "Fortune favors the brave", th: "โชคเข้าข้างคนกล้าเสมอ ดังนั้นคิดจะทำอะไร จงอย่าขลาดกลัว ให้ทำลงไปแล้วความสำเร็จจะตามมา" },
+    { cat: "D\u2013H", en: "Give them an inch and they'll take a mile", th: "ได้คืบจะเอาศอก ได้ศอกจะเอาวา หมายถึง การที่เราเอื้อเฟื้อเผื่อแผ่กับใครบางคน แต่คน ๆ นั้นกลับต้องการได้มากกว่าที่ได้มาแล้วจากเรา" },
+    { cat: "D\u2013H", en: "Go in one ear and out the other", th: "เข้าหูซ้าย ทะลุหูขวา หมายถึง ไม่ได้ตั้งใจฟัง ไม่สนใจ จำไม่ได้" },
+    { cat: "D\u2013H", en: "God helps those who help themselves", th: "ตนเป็นที่พึ่งแห่งตน" },
+    { cat: "D\u2013H", en: "Good things come to those who wait", th: "สิ่งดี ๆ มักจะมาหาคนที่รอคอยเสมอ" },
+    { cat: "D\u2013H", en: "Half a loaf is better than none", th: "มีบางส่วนก็ยังดีกว่าไม่มีเลย" },
+    { cat: "D\u2013H", en: "Honesty is the best policy", th: "ซื่อกินไม่หมด (คดกินไม่นาน) หมายถึง การมีความซื่อสัตย์จะทำให้คนเชื่อใจ มีแต่คนนับถือ ไม่มีวันอดตาย" },
+    { cat: "D\u2013H", en: "Hope for the best, prepare for the worst", th: "หวังว่าสิ่งที่ดีที่สุดจะเกิดขึ้นและให้เตรียมการเหมือนว่าสิ่งเลวร้ายที่สุดจะเกิดขึ้น (ทำใจไว้ล่วงหน้า)" },
+    { cat: "I\u2013N", en: "If it ain't broke, don't fix it", th: "ถ้ามันยังไม่เสีย ก็ไม่ต้องไปซ่อมมัน (จะถูกพูดเมื่อเราเห็นว่าบางสิ่งบางอย่างยังอยู่ในสภาพที่เป็นที่น่าพอใจซึ่งไม่มีเหตุผลที่ต้องพยายามเปลี่ยนมัน)" },
+    { cat: "I\u2013N", en: "If you can't beat them, join them", th: "ถ้าเอาชนะเขาไม่ได้ ก็ยอมร่วมตามไปกับเขาดีกว่า หรืออย่าฝืน" },
+    { cat: "I\u2013N", en: "If you play with fire, you'll get burned", th: "อย่าเล่นกับไฟ หมายถึง อย่าทำอะไรที่อันตรายหรือเสี่ยงเพราะอาจได้รับอันตราย" },
+    { cat: "I\u2013N", en: "Ignorance is bliss", th: "ไม่รู้ก็ไม่ต้องทุกข์" },
+    { cat: "I\u2013N", en: "It takes two to make a quarrel / It takes two to tango", th: "ตบมือข้างเดียวไม่ดัง หมายถึง ทำอะไรฝ่ายเดียวมักจะไม่เกิดผล ต้องอาศัยทั้งสองฝ่าย" },
+    { cat: "I\u2013N", en: "It's better to be safe than sorry", th: "กันไว้ดีกว่าแก้ หมายถึง ปลอดภัยไว้ก่อนดีกว่ามาเสียใจภายหลัง" },
+    { cat: "I\u2013N", en: "It's never too late to mend", th: "ไม่มีอะไรสายสำหรับการเริ่มต้น" },
+    { cat: "I\u2013N", en: "It's no use crying over spilt milk", th: "ไม่มีประโยชน์ที่จะเสียใจกับสิ่งที่ผ่านไปหรือทำไปแล้ว" },
+    { cat: "I\u2013N", en: "It's the tip of the iceberg", th: "ปลายของภูเขาน้ำแข็ง หมายถึง สิ่งที่ได้เห็นอยู่ตรงหน้าเป็นเพียงส่วนเล็กน้อยของความจริง หรือมีปัญหาใหญ่ที่มองไม่เห็นอีกมากมายที่ซ่อนเร้นอยู่" },
+    { cat: "I\u2013N", en: "Keep your mouth shut and your eyes open.", th: "ปิดปากและเปิดตา หมายถึง พูดเท่าที่จำเป็นและหมั่นตื่นตัวสังเกตตลอดเวลา" },
+    { cat: "I\u2013N", en: "Kill two birds with one stone.", th: "ยิงปืนนัดเดียวได้นกสองตัว หมายถึง ทำอย่างเดียวได้ผล 2 อย่าง" },
+    { cat: "I\u2013N", en: "Laughter is the best medicine.", th: "การหัวเราะคือยาที่ดีที่สุด หมายถึง การคิดบวกและหัวเราะจะช่วยให้คุณรู้สึกดี" },
+    { cat: "I\u2013N", en: "Learn to walk before you run.", th: "เรียนรู้ที่จะเดินก่อนที่จะวิ่ง หมายถึง เรียนรู้จากสิ่งพื้นฐานก่อนสิ่งที่ซับซ้อน ค่อยเป็นค่อยไป" },
+    { cat: "I\u2013N", en: "Let sleeping dogs lie.", th: "ปล่อยให้หมาที่กำลังนอนนอนไป หมายถึง อย่าพูดถึงเหตุการณ์ไม่ดีที่คนอาจลืมไปแล้วหรือไปยุ่งเกี่ยวกับมัน เพราะหากไปยุ่งอาจจะทำให้เกิดปัญหาและความวุ่นวายขึ้นโดยไม่จำเป็น" },
+    { cat: "I\u2013N", en: "Lightning never strikes twice in the same place.", th: "สายฟ้าไม่ฟาดซ้ำที่เดิม หมายถึง ไม่มีความโชคร้ายเกิดขึ้นในรูปแบบเดิมซ้ำซาก" },
+    { cat: "I\u2013N", en: "Like a fish out of water.", th: "เหมือนปลาที่ไม่ได้อยู่ในน้ำ หมายถึง ความรู้สึกประหม่า อันเนื่องมาจากอยู่ในสถานการณ์หรือสถานที่ที่ไม่คุ้นชินมาก่อน" },
+    { cat: "I\u2013N", en: "Look before you leap.", th: "จงดูก่อนที่จะกระโดด หมายถึง จงพิจารณาให้ถี่ถ้วนก่อนที่จะทำอะไร โดยเฉพาะอย่างยิ่งเมื่อมันเป็นสิ่งที่ย้อนกลับไปแก้ไขไม่ได้" },
+    { cat: "I\u2013N", en: "Make an offer one can't refuse.", th: "ยื่นข้อเสนอที่ใครก็ปฏิเสธไม่ได้ หมายถึง การยื่นข้อเสนอที่น่าสนใจซึ่งยากที่จะปฏิเสธ" },
+    { cat: "I\u2013N", en: "Make hay while the sun shines.", th: "ให้ทำฟางตอนที่มีแดด (น้ำขึ้นให้รีบตัก) หมายถึง ในขณะที่มีโอกาสดี ต้องการอะไรหรือจะทำอะไรให้เป็นประโยชน์แก่ตน ก็ให้รีบทํา หากช้าจะพลาดโอกาส" },
+    { cat: "I\u2013N", en: "Money doesn't grow on trees.", th: "เงินไม่ได้งอกออกมาจากต้นไม้ หมายถึง ควรใช้จ่ายอย่างระมัดระวังเพราะเงินมีจำกัดและมีวันหมดไปได้" },
+    { cat: "I\u2013N", en: "Money talks.", th: "เงินบันดาลทุกสิ่ง หมายถึง เงินให้อำนาจหรืออิทธิพลคนในการทำสิ่งใดสิ่งหนึ่งได้ง่ายขึ้น" },
+    { cat: "I\u2013N", en: "Necessity is the mother of invention.", th: "ความจำเป็นเป็นบ่อเกิดของการประดิษฐ์ หมายถึง ความต้องการหรือปัญหาจะผลักดันให้คนเราประดิษฐ์, คิดอะไรใหม่ๆ หรือแก้ไขปัญหาด้วยแนวทางใหม่ๆ ได้" },
+    { cat: "I\u2013N", en: "Never put off until tomorrow what you can do today.", th: "อย่าผัดวันประกันพรุ่ง หมายถึง อย่าเลื่อนหรือทำอะไรให้ล่าช้า หากคุณสามารถทำสิ่งนั้นได้ทันที" },
+    { cat: "I\u2013N", en: "No gain without pain.", th: "ไม่มีความสำเร็จใดไม่แลกด้วยความเจ็บปวด หมายถึง เราจำเป็นที่จะต้องพยายามอย่างหนัก หรือผ่านความยากลำบากเพื่อที่จะประสบความสำเร็จในสิ่งใดสิ่งหนึ่งได้" },
+    { cat: "I\u2013N", en: "No news is good news.", th: "การไม่มีข่าวคือข่าวดี หมายถึง หากเราไม่ได้ยินข่าวคราวจากใครซักคน หรือบางสิ่งบางอย่างมาระยะหนึ่ง แปลว่าทุกสิ่งทุกอย่างปกติดี" },
+    { cat: "O\u2013S", en: "Once bitten twice shy.", th: "โดนกัดครั้งหนึ่ง ครั้งต่อ ๆ ไปหรือครั้งที่สองจะไม่เอาอีกแล้ว หมายถึง เจ็บแล้วจำ การที่บางคนไม่ยอมทำอะไรบางอย่างอีกครั้ง เพราะมีประสบการณ์ที่ไม่ดีในครั้งแรก" },
+    { cat: "O\u2013S", en: "One shouldn't miss forest for the trees.", th: "คนเราไม่ควรมองไม่เห็นผืนป่าเพราะมองแต่ต้นไม้ หมายถึง บางครั้งหากคุณมัวแต่สนใจรายละเอียดเล็ก ๆ น้อย ๆ มากเกินไป คุณอาจจะละเลยหรือมองไม่เห็นภาพรวมของบางสิ่งบางอย่าง" },
+    { cat: "O\u2013S", en: "Out of sight, out of mind.", th: "ยิ่งห่างไกลสายตา ยิ่งหายจากความจำ หมายถึง หากไม่ได้พบเจอใครหรือบางสิ่งเป็นเวลานาน จะทำให้ลืมคนๆ นั้นหรือสิ่งๆ นั้น" },
+    { cat: "O\u2013S", en: "Paddle your own canoe.", th: "จงพายเรือแคนูของคุณเอง หมายถึง จงช่วยเหลือตัวเองก่อนให้คนอื่นช่วย" },
+    { cat: "O\u2013S", en: "Pen is mightier than sword.", th: "ปากกามีอำนาจมากกว่าดาบ หมายถึง การคิดหรือเขียนมีอิทธิพลต่อผู้คนและเหตุการณ์มากกว่าการใช้กำลัง" },
+    { cat: "O\u2013S", en: "People who live in glass house shouldn't throw stones at others.", th: "คนที่อาศัยอยู่ในบ้านที่ทำจากแก้วนั้น ไม่สมควรขว้างหินใส่บ้านคนอื่น (ว่าแต่เขา อิเหนาเป็นเอง) หมายถึง บุคคลที่มีข้อเสียหรือข้อตำหนิไม่ควรวิพากษ์วิจารณ์ผู้อื่นที่มีข้อเสียหรือข้อตำหนิเดียวกัน" },
+    { cat: "O\u2013S", en: "Practice makes perfect.", th: "การฝึกฝนทำให้เกิดความสมบูรณ์แบบ หมายถึง หากคุณทำอะไรบ่อย ๆ ซ้ำแล้วซ้ำเล่า จะเกิดความชำนาญและพัฒนาขึ้นในที่สุด จนนำไปสู่ความสมบูรณ์แบบ" },
+    { cat: "O\u2013S", en: "Practice what you preach.", th: "ทำอย่างที่สอนคนอื่น หมายถึง ประพฤติหรือทำอย่างที่บอกหรือสอนให้คนอื่นทำ" },
+    { cat: "O\u2013S", en: "Rome wasn't built in a day", th: "กรุงโรมไม่ได้ถูกสร้างภายในวันเดียว หมายถึง การทำงานใด ๆ ต้องมีความอุตสาหะ" },
+    { cat: "O\u2013S", en: "Run with hare and hunt with the hounds", th: "ไม่เข้าข้างฝ่ายใดฝ่ายหนึ่ง" },
+    { cat: "O\u2013S", en: "See which way the wind is blowing", th: "ดูทิศทางลม หมายถึง ดูว่าสถานการณ์ขณะนั้นเป็นอย่างไร คนกำลังคิดหรือทำอะไรอยู่ จะเกิดเหตุการณ์อะไรในอนาคต ก่อนที่ตนเองจะลงมือทำสิ่งใดลงไป" },
+    { cat: "O\u2013S", en: "Silence is half consent", th: "การที่เงียบหรือไม่คัดค้านสิ่งที่คนอื่นพูดหรือทำ ย่อมถือว่าเราเห็นด้วยหรือยอมรับในสิ่งนั้น" },
+    { cat: "O\u2013S", en: "Slow and steady wins the race", th: "ความตั้งใจและความขยันจะนำความสำเร็จมาให้" },
+    { cat: "O\u2013S", en: "Still waters run deep", th: "น้ำนิ่งไหลลึก หมายถึง กริยาลักษณะท่าทางของคนที่เงียบๆ สงบนิ่งอาจจะปกปิดอุปนิสัยที่กระตือรือร้นเอาไว้" },
+    { cat: "O\u2013S", en: "Strike while the iron is hot", th: "น้ำขึ้นให้รีบตัก หมายถึง กระทำบางสิ่งในเวลาที่เหมาะสมที่สุด, กระทำบางสิ่งในเวลาที่ดีที่สุด" },
+    { cat: "T\u2013Y", en: "The best-laid plans go astray", th: "แม้จะมีเตรียมการไว้อย่างดีที่สุดแล้ว แต่สิ่งต่าง ๆ ก็อาจจะไม่ได้เป็นไปตามสิ่งที่เราต้องการก็ได้" },
+    { cat: "T\u2013Y", en: "The grass is always greener on the other side of the fence", th: "หญ้าอีกข้างหนึ่งของรั้วนั้นมักจะเขียวกว่าด้านที่เราอยู่เสมอ หมายถึง คนเราไม่เคยพอใจในสิ่งที่ตัวเองมีอยู่และมักจะคิดว่าสิ่งที่คนอื่นเป็นอยู่คือดีกว่าเรา ซึ่งจริง ๆ อาจจะไม่ได้เป็นอย่างนั้นก็ได้" },
+    { cat: "T\u2013Y", en: "The harder you work, the luckier you get", th: "ยิ่งทำงานหนักเท่าไหร่ โชคก็ยิ่งเข้าข้างเรามากเท่านั้น หมายถึง ความสำเร็จทั้งหลายนั้นไม่ได้มาเพราะโชคช่วย แต่มาจากความพยายามของตัวเราเอง" },
+    { cat: "T\u2013Y", en: "The pot is calling the kettle black", th: "ว่าแต่เขาอิเหนาเป็นเอง แปลว่า ตำหนิหรือพูดว่าคนอื่นโดยที่ตนเองก็เป็นเสียเอง" },
+    { cat: "T\u2013Y", en: "The proof is in the pudding (The proof of the pudding is in the eating)", th: "ต้องลองถึงจะรู้" },
+    { cat: "T\u2013Y", en: "The road to hell is paved with good intentions", th: "เจตนาที่ดีเพียงอย่างเดียวอาจจะนำไปสู่ความล้มเหลวได้หากไม่ลงมือกระทำอย่างมุ่งมั่นตามเจตนาอันดีนั้น" },
+    { cat: "T\u2013Y", en: "The show must go on", th: "ทุกอย่างต้องดำเนินต่อไป" },
+    { cat: "T\u2013Y", en: "The squeaky wheel gets the grease", th: "ปัญหาที่มีคนรู้คนเห็น ถึงจะได้รับการแก้ไข" },
+    { cat: "T\u2013Y", en: "The tail is wagging the dog", th: "ส่วนเล็ก ๆ ที่ควบคุมทั้งหมดได้, สิ่งเล็กน้อยที่มีผลกับส่วนใหญ่" },
+    { cat: "T\u2013Y", en: "There are more ways than one to skin a cat", th: "มีมากกว่าหนึ่งวิธีในการแก้ไขปัญหา" },
+    { cat: "T\u2013Y", en: "There is no time like the present", th: "ไม่มีเวลาไหนจะเหมือนเวลาปัจจุบัน หมายถึง ทำปัจจุบันให้ดีที่สุด ไม่ต้องคิดถึงอดีตหรือพะวงกับอนาคต" },
+    { cat: "T\u2013Y", en: "There is safety in numbers", th: "หลายหัวดีกว่าหัวเดียว หมายถึง อยู่รวมกันเป็นกลุ่ม ปลอดภัยกว่าอยู่คนเดียว" },
+    { cat: "T\u2013Y", en: "Time and tide wait for no man", th: "เวลาไม่เคยรอใคร หมายถึง เมื่อมีโอกาสเข้ามาแล้วก็ไม่ควรปล่อยโอกาสนั้นให้หลุดลอยไป หรือไม่ควรปล่อยเวลาผ่านไปโดยไม่ทำอะไร" },
+    { cat: "T\u2013Y", en: "To know which side your bread is buttered on", th: "รู้ว่าควรทำอย่างไรจึงจะเกิดประโยชน์กับตนเอง" },
+    { cat: "T\u2013Y", en: "Too many cooks spoil the broth", th: "มากคนมากความ หมายถึง หลายคนก็มีความเห็นแตกต่างกันเป็นหลายอย่างจนตกลงกันไม่ได้" },
+    { cat: "T\u2013Y", en: "Two wrongs don't make a right", th: "การทำผิดสองครั้งไม่ได้ทำให้ทุกอย่างกลับมาถูกต้อง หมายถึง ใครทำอะไรไม่ดีกับเรา เราก็ไม่ควรทำสิ่งไม่ดีนั้นกลับคืนต่อผู้นั้นถึงแม้ว่าเราคิดว่าผู้นั้นสมควรได้รับ" },
+    { cat: "T\u2013Y", en: "What goes around comes around", th: "ทำอะไรไว้ก็จะได้กลับคืนอย่างนั้น" },
+    { cat: "T\u2013Y", en: "When in Rome, do as the Romans do", th: "เข้าเมืองตาหลิ่ว ต้องหลิ่วตาตาม หมายถึง ประพฤติให้ถูกต้องตามกาลเทศะ เมื่อไปอยู่ในพวกเขาแล้ว ก็ต้องประพฤติคล้อยตามเขา" },
+    { cat: "T\u2013Y", en: "When going gets tough, the tough get going", th: "เมื่อสถานการณ์เริ่มยากลำบาก มีแต่ผู้แข็งแกร่งเท่านั้นที่ยังพยายามเดินหน้าต่อไป" },
+    { cat: "T\u2013Y", en: "Where one door shuts, another opens", th: "เมื่อสูญเสียโอกาสหนึ่งไปจะมีโอกาสอื่นมาแทน" },
+    { cat: "T\u2013Y", en: "Where there's a will, there's a way", th: "ความพยายามอยู่ที่ไหน ความสำเร็จอยู่ที่นั่น" },
+    { cat: "T\u2013Y", en: "Where there's smoke, there's fire", th: "ถ้ามีอะไรที่ดูผิดแปลกไปจากปกติ ก็อาจจะมีความผิดปกติเกิดขึ้นจริง ๆ ก็ได้, ทุกเรื่องมีสาเหตุ" },
+    { cat: "T\u2013Y", en: "While the cat's away, the mice will play", th: "แมวไม่อยู่ หนูร่าเริง หมายถึง เวลาที่ผู้ใหญ่ไม่อยู่ ผู้น้อยก็มักจะเหลิง เล่น คะนอง ลืมตัว เปรียบเหมือนกับหนูซึ่งโดยธรรมชาติจะเป็นสัตว์ที่กลัวแมว" },
+    { cat: "T\u2013Y", en: "You can catch more flies with honey than with vinegar", th: "เราจะได้รับความช่วยเหลือจากคนอื่นด้วยความสุภาพ มากกว่าความหยาบคาย/ไร้มารยาท" },
+    { cat: "T\u2013Y", en: "You can lead a horse to water but you can't make it drink", th: "เราสามารถให้โอกาสแก่ใครบางคนได้ แต่เราไม่สามารถบังคับเขาให้หาประโยชน์จากโอกาสนั้นได้ การควบคุมสถานการณ์ของเราอาจถูกจำกัด" },
+    { cat: "T\u2013Y", en: "You can't always get what you want", th: "เราไม่มีวันได้สิ่งที่เราต้องการเสมอไป" },
+    { cat: "T\u2013Y", en: "You can't fit a round peg in a square hole", th: "คนเราไม่สามารถจะถูกบังคับให้เป็นอะไรที่ไม่เหมาะสมกับตนได้" },
+    { cat: "T\u2013Y", en: "You can't have your cake and eat it too", th: "เราไม่สามารถเลือกสองสิ่งที่ขัดกันได้พร้อมกัน" },
+    { cat: "T\u2013Y", en: "You can't make an omelette without breaking eggs", th: "ถ้าเราทำบางอย่างที่สำคัญ อาจจะเป็นการรบกวนหรือทำให้ผู้อื่นไม่พอใจหรือเกิดความเสียหายบ้างเป็นเรื่องธรรมดา จึงไม่ควรกังวลเรื่องเล็กน้อย ควรให้ความสำคัญกับผลลัพธ์มากกว่า" },
+    { cat: "T\u2013Y", en: "You can't teach an old dog new tricks", th: "จะให้คนที่ทำอะไรแบบเดิม ๆ มาตลอดยอมรับการเปลี่ยนแปลงหรือเรียนรู้สิ่งใหม่ ๆ นั้นเป็นเรื่องยาก" },
+    { cat: "T\u2013Y", en: "You can't win them all", th: "จะให้ทุกอย่างเป็นดั่งใจไม่ได้หรอก" },
+    { cat: "T\u2013Y", en: "You scratch my back and I'll scratch yours", th: "ถ้าคุณช่วยฉัน ฉันก็จะช่วยคุณ" }
+  ];
+
+  const allProverbs = rawData.map((item, idx) => ({ id: idx + 1, ...item }));
+  document.getElementById("totalSubtitle").textContent = `รวมทั้งหมด ${allProverbs.length} สุภาษิต แยกตามหมวดตัวอักษร`;
+
+  let deck = [];
+  let currentIndex = 0;
+  let knownList = [];
+  let unknownList = [];
+  let isReviewMode = false;
+
+  const flashcard = document.getElementById("flashcard");
+  const idiomText = document.getElementById("idiomText");
+  const meaningText = document.getElementById("meaningText");
+  const cardCatFront = document.getElementById("cardCatFront");
+  const cardCatBack = document.getElementById("cardCatBack");
+  const cardNumFront = document.getElementById("cardNumFront");
+  const cardNumBack = document.getElementById("cardNumBack");
+  const counterText = document.getElementById("counterText");
+  const progressFill = document.getElementById("progressFill");
+  const modeBadge = document.getElementById("modeBadge");
+  const studyArea = document.getElementById("studyArea");
+  const summaryArea = document.getElementById("summaryArea");
+
+  function initDeck(cards, review = false) {
+    deck = [...cards];
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    isReviewMode = review;
+
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    modeBadge.innerHTML = isReviewMode ? '<span class="badge-review">โหมดทวนคำที่จำไม่ได้</span>' : '';
+
+    renderCard();
+  }
+
+  function changeCategory() {
+    const selected = document.getElementById("categorySelect").value;
+    const filtered = selected === "all"
+      ? allProverbs
+      : allProverbs.filter(item => item.cat === selected);
+    initDeck(filtered, false);
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    currentIndex = 0;
+    knownList = [];
+    unknownList = [];
+    studyArea.style.display = "block";
+    summaryArea.style.display = "none";
+    renderCard();
+  }
+
+  function renderCard() {
+    flashcard.classList.remove("is-flipped");
+    const item = deck[currentIndex];
+
+    setTimeout(() => {
+      idiomText.textContent = item.en;
+      meaningText.textContent = item.th;
+      cardCatFront.textContent = `หมวด ${item.cat}`;
+      cardCatBack.textContent = "ความหมาย / สุภาษิตไทยเทียบเคียง";
+      cardNumFront.textContent = `#${item.id}`;
+      cardNumBack.textContent = `#${item.id}`;
+    }, 120);
+
+    counterText.textContent = `การ์ดที่ ${currentIndex + 1} / ${deck.length}`;
+    const percent = (currentIndex / deck.length) * 100;
+    progressFill.style.width = `${percent}%`;
+  }
+
+  function flipCard() {
+    flashcard.classList.toggle("is-flipped");
+  }
+
+  function answer(isKnown) {
+    const currentCard = deck[currentIndex];
+    if (isKnown) {
+      knownList.push(currentCard);
+    } else {
+      unknownList.push(currentCard);
+    }
+
+    currentIndex++;
+    if (currentIndex < deck.length) {
+      renderCard();
+    } else {
+      showSummary();
+    }
+  }
+
+  function showSummary() {
+    progressFill.style.width = "100%";
+    studyArea.style.display = "none";
+    summaryArea.style.display = "block";
+
+    document.getElementById("knownCount").textContent = knownList.length;
+    document.getElementById("unknownCount").textContent = unknownList.length;
+
+    const reviewBtn = document.getElementById("reviewBtn");
+    if (unknownList.length > 0) {
+      reviewBtn.style.display = "flex";
+      reviewBtn.textContent = `🔁 ทวนเฉพาะอันที่จำไม่ได้ (${unknownList.length} สุภาษิต)`;
+      document.getElementById("summaryTitle").textContent = "จบรอบนี้แล้ว!";
+      document.getElementById("summaryDesc").textContent = "มาทวนสุภาษิตที่ยังจำไม่ได้กันต่อได้เลย";
+    } else {
+      reviewBtn.style.display = "none";
+      document.getElementById("summaryTitle").textContent = "ยอดเยี่ยม! จำได้ครบทุกสุภาษิต 🎉";
+      document.getElementById("summaryDesc").textContent = "คุณจำสุภาษิตในชุดนี้ได้ครบ 100% แล้ว";
+    }
+  }
+
+  function startReview() {
+    if (unknownList.length > 0) {
+      initDeck(unknownList, true);
+    }
+  }
+
+  changeCategory();
+</script>
+</body>
+</html>
